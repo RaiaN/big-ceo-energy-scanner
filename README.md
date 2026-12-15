@@ -22,7 +22,7 @@
 - Recovery rates: `RECOVERY` in `valuation.py`. Defaults: top of `valuation.py`.
 
 6. Baskets and lists: `/scan anthropic` (ANT + public backers/partners, edit `baskets.json`), `/scan ANT NVDA AMZN`.
-7. Founder-led: `/founders` (all S&P 500 + Nasdaq-100 members), `/founders ndx`, `/founders ANT META TSLA`; add `growth` or `up` to change sort.
+7. Founder-led: `/big_ceo_energy` or `/founders` (all S&P 500 + Nasdaq-100 members; `/big-ceo-energy` typed as text also works), `/founders ndx`, `/founders ANT META TSLA`; add `growth` or `up` to change sort.
 
 ## Revenue model
 Used when free cash flow is negative (ANT, AMZN, ORCL). Revenue grows at the latest YoY rate (capped 40%, or `g=`), slowing to `tg`. Cash-flow margin moves from today's to `m` (default 20%) by year 7. Same discount and terminal value as the DCF. Scan tables mark these with `*`.

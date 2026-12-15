@@ -15,7 +15,7 @@ import os
 import re
 
 from dotenv import load_dotenv
-from telegram import Update
+from telegram import BotCommand, Update
 from telegram.constants import ParseMode
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
@@ -53,7 +53,7 @@ HELP = (
     "<code>/scan ndx sbc r=9</code>\n"
     "Takes 1–3 minutes. Sends a CSV with every company.\n\n"
     "<b>Founder-led companies</b> (founder is CEO or chair):\n"
-    "/founders: S&amp;P 500 + Nasdaq-100, all members\n"
+    "/founders or /big_ceo_energy: S&amp;P 500 + Nasdaq-100, all members\n"
     "/founders sp | ndx | ANT META TSLA\n"
     "Sorted by R&amp;D + capex as % of revenue. Add <code>growth</code> or <code>up</code> to sort differently.\n"
     "First run checks ~520 companies (several minutes), then cached 7 days."
@@ -224,7 +224,8 @@ async def cmd_founders(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     if ALLOWED and update.effective_user and update.effective_user.id not in ALLOWED:
         return
     msg = update.effective_message
-    raw = ctx.args or []
+    # ctx.args is None when reached via the /big-ceo-energy text alias
+    raw = ctx.args if ctx.args is not None else (msg.text or "").split()[1:]
     sort = next((a.lower() for a in raw if a.lower() in F.SORTS), "reinvest")
     try:
         opts = parse_opts([a for a in raw if "=" in a])
@@ -270,16 +271,31 @@ async def cmd_founders(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         await msg.reply_document(F.to_csv(ranked), filename=f"founders_{which}_{sort}.csv")
 
 
+async def set_menu(app: Application) -> None:
+    await app.bot.set_my_commands([
+        BotCommand("v", "NPV + liquidation for a ticker"),
+        BotCommand("npv", "Fair value (DCF) only"),
+        BotCommand("liq", "Liquidation value with breakdown"),
+        BotCommand("scan", "Rank an index or list by upside"),
+        BotCommand("big_ceo_energy", "Founder-led companies by R&D + capex"),
+        BotCommand("founders", "Same as /big_ceo_energy"),
+        BotCommand("help", "Commands and assumptions"),
+    ])
+
+
 def main() -> None:
     if not TOKEN:
         raise SystemExit("Set TELEGRAM_BOT_TOKEN in .env")
-    app = Application.builder().token(TOKEN).concurrent_updates(True).build()
+    app = (Application.builder().token(TOKEN).concurrent_updates(True)
+           .post_init(set_menu).build())
     app.add_handler(CommandHandler(["start", "help"], cmd_start))
     app.add_handler(CommandHandler("v", make_cmd("v")))
     app.add_handler(CommandHandler("npv", make_cmd("npv")))
     app.add_handler(CommandHandler("liq", make_cmd("liq")))
     app.add_handler(CommandHandler("scan", cmd_scan))
-    app.add_handler(CommandHandler("founders", cmd_founders))
+    app.add_handler(CommandHandler(["founders", "big_ceo_energy"], cmd_founders))
+    # Telegram commands can't contain "-"; catch the typed form as text
+    app.add_handler(MessageHandler(filters.Regex(r"(?i)^/big-ceo-energy(@\w+)?(\s|$)"), cmd_founders))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     log.info("bot running")
     app.run_polling()
