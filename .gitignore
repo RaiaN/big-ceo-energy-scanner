@@ -1,0 +1,5 @@
+.venv/
+.env
+__pycache__/
+universe_cache.json
+founders_cache.json

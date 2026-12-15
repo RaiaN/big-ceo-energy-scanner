@@ -1,0 +1,5 @@
+python-telegram-bot>=21,<23
+yfinance>=0.2.50
+python-dotenv>=1.0
+pandas
+lxml

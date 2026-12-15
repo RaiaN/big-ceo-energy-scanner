@@ -1,0 +1,7 @@
+{
+  "anthropic": {
+    "title": "Anthropic and related",
+    "note": "ANT plus public investors and compute partners. Edit freely.",
+    "tickers": ["ANT", "AMZN", "GOOGL", "MSFT", "NVDA", "AVGO", "CRM"]
+  }
+}
